@@ -1,0 +1,20 @@
+{
+    "diabetes": {
+        "accuracy": 0.7134
+    },
+    "heart": {
+        "accuracy": 0.675
+    },
+    "liver": {
+        "accuracy": 0.9845
+    },
+    "obesity": {
+        "accuracy": 0.6745
+    },
+    "hypertension": {
+        "accuracy": 0.857
+    },
+    "kidney": {
+        "accuracy": 0.9998
+    }
+}

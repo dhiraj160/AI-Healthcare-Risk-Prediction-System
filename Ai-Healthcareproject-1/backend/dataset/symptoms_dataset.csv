@@ -1,0 +1,9 @@
+age,gender,frequent_urination,excess_thirst,fatigue,headache,chest_pain,shortness_of_breath,weight_gain,weight_loss,smoking,exercise,bmi,disease
+45,male,1,1,1,0,0,0,0,1,0,0,29,Diabetes
+50,male,0,0,1,1,0,0,0,0,1,0,26,Hypertension
+60,male,0,0,1,0,1,1,0,0,1,0,27,Heart Disease
+30,female,0,0,0,0,0,0,1,0,0,0,33,Obesity
+35,female,0,0,0,1,0,0,1,0,0,1,31,Obesity
+55,male,0,0,1,1,1,0,0,0,1,0,28,Heart Disease
+48,male,1,1,1,0,0,0,0,1,0,0,30,Diabetes
+52,female,0,0,1,1,0,0,0,0,0,0,25,Hypertension
