@@ -8,6 +8,7 @@
 
 **Next.js 16 • Flask • XGBoost • SHAP • MongoDB Atlas**
 
+![License](https://img.shields.io/badge/License-MIT-4b5563?style=flat-square)
 ![Next.js](https://img.shields.io/badge/Next.js-16.5-000000?style=flat-square&logo=next.js)
 ![React](https://img.shields.io/badge/React-19-0ea5e9?style=flat-square&logo=react&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)
@@ -158,7 +159,6 @@ Run: `npm run dev` — open `http://localhost:3000`.
   - Automated unit/integration tests (risk engine, fusion weights, emergency triage regex) are not yet added.
   - `backend/metrics.json` needs regenerating from `*_meta.pkl` so API metrics match the deployed models.
   - Diabetes CSV splits contain duplicate rows across train/test that should be deduplicated before retraining.
-  - No `LICENSE` file is present yet (license badge removed until added).
   - Add a self-service account/data-deletion endpoint and document exact upstream dataset sources.
 
 ---
@@ -182,6 +182,12 @@ Ai-Healthcareproject-1/
 └── docs/
     └── architecture.png
 ```
+
+---
+
+## 📄 License
+
+Licensed under the [MIT License](LICENSE).
 
 ---
 
