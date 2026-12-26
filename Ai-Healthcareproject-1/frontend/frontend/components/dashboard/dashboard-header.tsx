@@ -25,9 +25,30 @@ export function DashboardHeader({
   const currentSearch = searchValue !== undefined ? searchValue : internalSearch
 
   useEffect(() => {
+    const CACHE_KEY = 'aicure_backend_status_v1'
+    try {
+      const raw = sessionStorage.getItem(CACHE_KEY)
+      if (raw) {
+        const cached = JSON.parse(raw)
+        if (cached && typeof cached.ts === 'number' && Date.now() - cached.ts < 15_000) {
+          setBackendStatus(cached.data)
+          return
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
     fetch('/api/backend-status')
       .then((res) => res.json())
-      .then((data) => setBackendStatus(data))
+      .then((data) => {
+        setBackendStatus(data)
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data }))
+        } catch {
+          // Ignore quota errors
+        }
+      })
       .catch(() => setBackendStatus({ online: false }))
   }, [])
 
@@ -107,6 +128,7 @@ export function DashboardHeader({
             <img
               src={avatarUrl || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&auto=format&fit=crop&q=80'}
               alt={userName}
+              decoding="async"
               className="size-full object-cover"
             />
           </div>

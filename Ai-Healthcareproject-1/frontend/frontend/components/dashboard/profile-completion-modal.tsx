@@ -40,6 +40,23 @@ export function ProfileCompletionModal({ open, profile, onComplete }: ProfileCom
       return
     }
 
+    // Optimistic UI: apply profile changes immediately and close before server responds
+    const previousSnapshot = {
+      dob: profile.dob,
+      age: profile.age,
+      gender: profile.gender,
+      heightCm: profile.heightCm,
+      weightKg: profile.weightKg,
+    }
+    saveUserProfile({
+      dob,
+      age,
+      gender,
+      heightCm: h,
+      weightKg: w,
+    })
+    onComplete()
+
     setSaving(true)
     try {
       const res = await fetch('/api/auth/profile', {
@@ -56,21 +73,15 @@ export function ProfileCompletionModal({ open, profile, onComplete }: ProfileCom
         const data = await res.json()
         if (data?.user) {
           saveUserProfile(data.user)
-          onComplete()
-          return
         }
+      } else {
+        // Roll back on server rejection
+        saveUserProfile(previousSnapshot)
+        setError('Server could not save profile. Please try again.')
       }
-
-      saveUserProfile({
-        dob,
-        age,
-        gender,
-        heightCm: h,
-        weightKg: w,
-      })
-      onComplete()
     } catch {
-      setError('Failed to save profile. Please try again.')
+      saveUserProfile(previousSnapshot)
+      setError('Failed to sync profile with server. Please try again.')
     } finally {
       setSaving(false)
     }

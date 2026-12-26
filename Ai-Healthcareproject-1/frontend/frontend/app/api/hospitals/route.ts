@@ -1,5 +1,15 @@
 import { NextResponse } from 'next/server'
 import { checkRateLimit, getClientIp } from '@/lib/rate-limiter'
+import { TTLCache } from '@/lib/ttl-cache'
+
+const hospitalsCache = new TTLCache<{
+  status: 'success'
+  location: { lat: number; lng: number; label: string }
+  radiusKm: number
+  count: number
+  hospitals: LiveHospital[]
+}>(200)
+const HOSPITALS_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
 
 export type SupportedDisease = 'diabetes' | 'heart' | 'hypertension' | 'kidney' | 'liver' | 'obesity'
 
@@ -425,6 +435,16 @@ export async function GET(request: Request) {
     }
 
     const radiusMeters = Math.round(radiusKm * 1000)
+    const cacheKey = `${lat.toFixed(3)},${lng.toFixed(3)}:${radiusKm}:${activeDiseases.slice().sort().join(',')}`
+    const cached = hospitalsCache.get(cacheKey)
+    if (cached) {
+      return NextResponse.json(cached, {
+        headers: {
+          'Cache-Control': 'private, max-age=60, stale-while-revalidate=240',
+          'X-Cache': 'HIT',
+        },
+      })
+    }
 
     const [overpassHospitals, nominatimHospitals, areaName] = await Promise.all([
       queryOverpassHospitals(lat, lng, radiusMeters, activeDiseases),
@@ -434,12 +454,23 @@ export async function GET(request: Request) {
 
     const hospitals = mergeAndDeduplicateHospitals(overpassHospitals ?? [], nominatimHospitals)
 
-    return NextResponse.json({
-      status: 'success',
+    const payload = {
+      status: 'success' as const,
       location: { lat, lng, label: areaName || `${lat.toFixed(3)}, ${lng.toFixed(3)}` },
       radiusKm,
       count: hospitals.length,
       hospitals: hospitals.slice(0, 100),
+    }
+
+    if (hospitals.length > 0) {
+      hospitalsCache.set(cacheKey, payload, HOSPITALS_CACHE_TTL_MS)
+    }
+
+    return NextResponse.json(payload, {
+      headers: {
+        'Cache-Control': 'private, max-age=60, stale-while-revalidate=240',
+        'X-Cache': 'MISS',
+      },
     })
   } catch (err) {
     console.error('[API /hospitals] Error:', err)

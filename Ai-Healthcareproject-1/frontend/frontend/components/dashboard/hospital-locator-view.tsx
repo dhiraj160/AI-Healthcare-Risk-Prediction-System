@@ -285,25 +285,29 @@ export function HospitalLocatorView() {
     void fetchHospitals({ location: locationInput.trim(), radius: radiusKm, disease: detectedDisease })
   }
 
-  const filteredHospitals = hospitals.filter((h) => {
-    if (h.distanceKm > radiusKm) return false
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase()
-      const matchName = h.name.toLowerCase().includes(q)
-      const matchSpec = h.specialties.some((s) => s.toLowerCase().includes(q))
-      const matchAddr = h.address.toLowerCase().includes(q)
-      if (!matchName && !matchSpec && !matchAddr) return false
+  // Pre-compute searchable index string once per hospital list load (O(1) lookup per item during typing)
+  const hospitalSearchIndex = React.useMemo(() => {
+    const index = new globalThis.Map<string, string>()
+    for (const h of hospitals) {
+      index.set(h.id, `${h.name} ${h.specialties.join(' ')} ${h.address}`.toLowerCase())
     }
+    return index
+  }, [hospitals])
 
-    if (diseaseFilter === 'all') return true
-    if (diseaseFilter === 'multispecialty') return Boolean(h.isMultispecialty)
-    if (diseaseFilter === 'recommended') {
-      if (!detectedDisease) return true
-      return Boolean(h.isMultispecialty || h.treatableDiseases?.includes(detectedDisease))
-    }
-    return Boolean(h.isMultispecialty || h.treatableDiseases?.includes(diseaseFilter))
-  })
+  const filteredHospitals = React.useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return hospitals.filter((h) => {
+      if (h.distanceKm > radiusKm) return false
+      if (q && !(hospitalSearchIndex.get(h.id) || '').includes(q)) return false
+      if (diseaseFilter === 'all') return true
+      if (diseaseFilter === 'multispecialty') return Boolean(h.isMultispecialty)
+      if (diseaseFilter === 'recommended') {
+        if (!detectedDisease) return true
+        return Boolean(h.isMultispecialty || h.treatableDiseases?.includes(detectedDisease))
+      }
+      return Boolean(h.isMultispecialty || h.treatableDiseases?.includes(diseaseFilter))
+    })
+  }, [hospitals, hospitalSearchIndex, searchQuery, radiusKm, diseaseFilter, detectedDisease])
 
   return (
     <div className="space-y-6">

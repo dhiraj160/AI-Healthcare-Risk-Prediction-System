@@ -1,5 +1,16 @@
 import { NextResponse } from 'next/server'
 import { checkRateLimit, getClientIp } from '@/lib/rate-limiter'
+import { TTLCache } from '@/lib/ttl-cache'
+
+const routeCache = new TTLCache<{
+  status: 'success'
+  isFallback: boolean
+  distanceKm: number
+  durationMin: number
+  geometry: [number, number][]
+  steps: RouteStep[]
+}>(250)
+const ROUTE_CACHE_TTL_MS = 10 * 60 * 1000 // 10 minutes
 
 export interface RouteStep {
   instruction: string
@@ -80,6 +91,17 @@ export async function GET(request: Request) {
       )
     }
 
+    const routeCacheKey = `${fromLat.toFixed(4)},${fromLng.toFixed(4)}->${toLat.toFixed(4)},${toLng.toFixed(4)}`
+    const cachedRoute = routeCache.get(routeCacheKey)
+    if (cachedRoute) {
+      return NextResponse.json(cachedRoute, {
+        headers: {
+          'Cache-Control': 'private, max-age=300, stale-while-revalidate=600',
+          'X-Cache': 'HIT',
+        },
+      })
+    }
+
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 8000)
 
@@ -101,13 +123,20 @@ export async function GET(request: Request) {
             roadName: st.name || '',
           }))
 
-          return NextResponse.json({
-            status: 'success',
+          const payload = {
+            status: 'success' as const,
             isFallback: false,
             distanceKm: Number((route.distance / 1000).toFixed(2)),
             durationMin: Math.max(1, Math.round(route.duration / 60)),
             geometry,
             steps,
+          }
+          routeCache.set(routeCacheKey, payload, ROUTE_CACHE_TTL_MS)
+          return NextResponse.json(payload, {
+            headers: {
+              'Cache-Control': 'private, max-age=300, stale-while-revalidate=600',
+              'X-Cache': 'MISS',
+            },
           })
         }
       }

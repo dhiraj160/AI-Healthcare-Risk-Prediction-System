@@ -50,14 +50,13 @@ export function DashboardSidebar({
     }
   }
 
-  const handleLogout = async () => {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST' })
-    } catch {
-      // Proceed with local cleanup even if network fails
-    }
+  const handleLogout = () => {
+    // Optimistic UI: clear local state and navigate immediately while server invalidates session
     clearUserProfile()
     router.push('/auth')
+    void fetch('/api/auth/logout', { method: 'POST', keepalive: true }).catch(() => {
+      // Session cookie expires naturally if offline
+    })
   }
 
   return (

@@ -332,6 +332,8 @@ export function ProfilePassportView() {
                   <img
                     src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&auto=format&fit=crop&q=80"
                     alt={profile.displayName}
+                    loading="lazy"
+                    decoding="async"
                     className="size-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
@@ -354,7 +356,7 @@ export function ProfilePassportView() {
                 title="Inspect Scannable Medical QR Code"
               >
                 {qrCodeDataUrl ? (
-                  <img src={qrCodeDataUrl} alt="QR Thumbnail" className="size-8 object-contain rounded opacity-80 group-hover/qr:opacity-100 group-hover/qr:scale-110 transition-all" />
+                  <img src={qrCodeDataUrl} alt="QR Thumbnail" loading="lazy" decoding="async" className="size-8 object-contain rounded opacity-80 group-hover/qr:opacity-100 group-hover/qr:scale-110 transition-all" />
                 ) : (
                   <QrCode className="size-5.5 transition-transform group-hover/qr:scale-110" />
                 )}
@@ -726,6 +728,8 @@ export function ProfilePassportView() {
                   <img
                     src={qrCodeDataUrl}
                     alt={`Emergency QR for ${profile.legalName}`}
+                    loading="lazy"
+                    decoding="async"
                     className="size-56 object-contain rounded-lg"
                   />
                 ) : (
