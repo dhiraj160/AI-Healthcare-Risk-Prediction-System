@@ -38,7 +38,67 @@ Most student and demo healthcare apps stop at a single "you have X% risk" number
 
 ## 🏗️ System Architecture
 
-![Figure 1. Architecture of the AI CURE Multi-Disease Risk Prediction & Care Navigation System](docs/architecture.png)
+```text
++--------------------------------------------------+         +--------------------------------------------------------+
+|   Frontend (Client) - Next.js 16 / React 19      |         |             Admin & Model Management                   |
+|  +---------------------------+  +-------------+  |         |  +-----------------------+  +-----------------------+  |
+|  | Next.js UI & Dashboard    |  | Next.js API |  |         |  | Retrain Pipeline      |  | Dataset & Registry    |  |
+|  | (Assessment, Results,     |<>| Layer       |  |         |  | (train_pipeline.py,   |  | (model_registry.py)   |  |
+|  |  PDF Export, AI Copilot,  |  | /assessment |  |         |  |  hyperparameter tuner)|  |                       |  |
+|  |  Leaflet Hospital Map)    |  | /chat       |  |         |  +-----------+-----------+  +-----------+-----------+  |
+|  +-------------+-------------+  | /hospitals  |  |         +--------------|--------------------------|--------------+
+|                | User Actions   | /route      |  |                        | Save / Update Model      | Update Dataset
+|                v                +------+------+  |                        v (dashed)                 v (dashed)
+|  +---------------------------+         |         |         +--------------------------------------------------------+
+|  | User Input & GPS          |---------+         |         |                     Data Storage                       |
+|  | (Demographics, Symptoms & |                   |         |  +-----------------------+  +-----------------------+  |
+|  |  Duration, Lifestyle,     |                   |         |  | Serialized Models     |  | Health Datasets       |  |
+|  |  Browser Geolocation)     |                   |         |  | (6x *_model.pkl &     |  | (6 Disease CSVs +     |  |
+|  +---------------------------+                   |         |  |  *_meta.pkl)          |  |  symptoms_dataset.csv)|  |
++--------+-------------------------+---------------+         |  +-----------+-----------+  +-----------+-----------+  |
+         ^ Display Results         | REST API Call           +--------------|--------------------------|--------------+
+         | (Risk, SHAP, PDF, Map)  | (HTTPS)                                | Load Models              | Training Data
+         |                         v                                        v                          v
++--------+-----------------------------------------+         +--------------------------------------------------------+
+|          Backend (Server) - Flask (:5000)        |         |       Machine Learning Layer (V4_SCORING_ENGINE)       |
+|  +--------------------------------------------+  |         |  +-----------------+   +-------------+   +----------+  |
+|  | Flask Blueprints                           |  |  Return |  | 6 Disease       |-->| Hybrid Risk |-->| SHAP     |  |
+|  | (prediction, chatbot, report, auth, admin) |<-----------+  | Classifiers     |   | Engine      |   | Explainer|  |
+|  +---------------------+----------------------+  | Results |  | (Diabetes,      |   | (Low / Mod  |   | (Feature |  |
+|                        v                         |         |  |  Heart, Hyper-  |   |  / High)    |   |  Drivers)|  |
+|  +--------------------------------------------+  |         |  |  tension, Kidney|   +------+------+   +----------+  |
+|  | Validation, Rate Limiter & JWT / OAuth     |  |         |  |  Liver, Obesity)|          |                        |
+|  +---------------------+----------------------+  |         |  +-----------------+          v                        |
+|                        v                         |         |  +--------------------------------------------------+  |
+|  +--------------------------------------------+  |         |  | Clinical Services                                |  |
+|  | Symptom Router & Mapper                    |  |         |  | (Recommendations, Reports, AI Copilot)           |  |
+|  | (symptom_router.py, symptom_mapper.py)     |  |         |  +------------------------+-------------------------+  |
+|  +---------------------+----------------------+  |         +---------------------------|----------------------------+
+|                        v                         |                                     | Store Results & History
+|  +--------------------------------------------+  |                                     v
+|  | Feature Processor                          |  |         +--------------------------------------------------------+
+|  | (Encoding, Scaling, Validation)            |  |         |      Database (MongoDB Atlas - healthcare_ai)          |
+|  +---------------------+----------------------+  |         |  +--------------------------------------------------+  |
+|                        v                         |         |  | MongoDB Collections                              |  |
+|  +--------------------------------------------+  |  Send   |  | (Users, Prediction History, Clinical Reports,    |  |
+|  | Model Loader (Preloaded 6 .pkl Models)     |----------->|  |  System Logs)                                    |  |
+|  +--------------------------------------------+  | Features|  +--------------------------------------------------+  |
++--------------------------------------------------+         +--------------------------------------------------------+
+
++--------------------------------------------------+
+|                  External APIs                   |
+|  +-------------+   +--------------------------+  |
+|  | Gemini LLM  |   | OpenStreetMap Overpass,  |  |
+|  | (Copilot)   |   | Nominatim, Open-Meteo &  |  |
+|  +-------------+   | OSRM (Global Hospitals & |  |
+|                    | In-App Road Routing)     |  |
+|                    +--------------------------+  |
++--------------------------------------------------+
+         ^  API Requests / Responses  ^
+         +----------------------------+ (Connected to Next.js API Layer)
+```
+
+*Figure 1. Architecture of the AI CURE Multi-Disease Risk Prediction & Care Navigation System*
 
 ### How Data Moves Through the App
 
