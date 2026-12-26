@@ -15,7 +15,12 @@ const cspHeader = `
 `.replace(/\s{2,}/g, ' ').trim()
 
 const nextConfig = {
+  devIndicators: false,
+  compress: true,
   productionBrowserSourceMaps: false,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'motion'],
+  },
   images: {
     unoptimized: true,
   },

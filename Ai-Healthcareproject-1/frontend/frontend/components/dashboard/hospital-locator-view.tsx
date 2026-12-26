@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
+import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'motion/react'
 import {
   MapPin,
@@ -37,7 +38,17 @@ import {
 import { cn } from '@/lib/utils'
 import { useUserProfile } from '@/lib/user-profile'
 import { useHealthStore } from '@/lib/health-store'
-import { HospitalRouteMap } from './hospital-route-map'
+const HospitalRouteMap = dynamic(
+  () => import('./hospital-route-map').then((m) => m.HospitalRouteMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full min-h-[500px] rounded-2xl bg-slate-900/80 flex items-center justify-center text-xs font-mono text-slate-400">
+        Loading interactive map...
+      </div>
+    ),
+  }
+)
 import type { SupportedDisease } from '@/app/api/hospitals/route'
 import type { RouteStep } from '@/app/api/route/route'
 

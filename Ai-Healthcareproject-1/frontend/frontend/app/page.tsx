@@ -1,15 +1,17 @@
+import dynamic from 'next/dynamic'
 import { SiteHeader } from '@/components/site-header'
 import { HeroSection } from '@/components/hero-section'
 import { AssessmentPreview } from '@/components/assessment-preview'
-import { UnderstandingFlow } from '@/components/understanding-flow'
-import { ShapShowcase } from '@/components/shap-showcase'
-import { PassportTimeline } from '@/components/passport-timeline'
-import { AiCopilot } from '@/components/ai-copilot'
-import { TrustCenter } from '@/components/trust-center'
-import { InsightsRow } from '@/components/insights-row'
-import { CtaSection } from '@/components/cta-section'
 import { SiteFooter } from '@/components/site-footer'
-import { CommandPalette } from '@/components/command-palette'
+
+const UnderstandingFlow = dynamic(() => import('@/components/understanding-flow').then((m) => m.UnderstandingFlow))
+const ShapShowcase = dynamic(() => import('@/components/shap-showcase').then((m) => m.ShapShowcase))
+const PassportTimeline = dynamic(() => import('@/components/passport-timeline').then((m) => m.PassportTimeline))
+const AiCopilot = dynamic(() => import('@/components/ai-copilot').then((m) => m.AiCopilot))
+const TrustCenter = dynamic(() => import('@/components/trust-center').then((m) => m.TrustCenter))
+const InsightsRow = dynamic(() => import('@/components/insights-row').then((m) => m.InsightsRow))
+const CtaSection = dynamic(() => import('@/components/cta-section').then((m) => m.CtaSection))
+const CommandPalette = dynamic(() => import('@/components/command-palette').then((m) => m.CommandPalette))
 
 export default function Page() {
   return (

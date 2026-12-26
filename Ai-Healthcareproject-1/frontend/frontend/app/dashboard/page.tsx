@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState, useMemo } from 'react'
+import React, { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'motion/react'
 import {
   BarChart2,
@@ -25,15 +26,44 @@ import { HealthRiskOverview } from '@/components/dashboard/health-risk-overview'
 import { QuickActions } from '@/components/dashboard/quick-actions'
 import { RecentReports } from '@/components/dashboard/recent-reports'
 import { HealthTip } from '@/components/dashboard/health-tip'
-import { ExpandedCardModal, type ModalType } from '@/components/dashboard/expanded-card-modal'
-import { ProfileCompletionModal } from '@/components/dashboard/profile-completion-modal'
+import type { ModalType } from '@/components/dashboard/expanded-card-modal'
 import { useUserProfile } from '@/lib/user-profile'
-import { AiHealthCopilotView } from '@/components/dashboard/ai-health-copilot-view'
-import { HospitalLocatorView } from '@/components/dashboard/hospital-locator-view'
-import { ClinicalReportsView } from '@/components/dashboard/clinical-reports-view'
-import { DiseasePredictionView } from '@/components/dashboard/disease-prediction-view'
-import { ProfilePassportView } from '@/components/dashboard/profile-passport-view'
 import { cn } from '@/lib/utils'
+
+const TabLoadingFallback = () => (
+  <div className="min-h-[360px] rounded-3xl border border-white/10 bg-background/60 backdrop-blur-xl flex items-center justify-center text-xs font-mono text-muted-foreground">
+    Loading module...
+  </div>
+)
+
+const ExpandedCardModal = dynamic(
+  () => import('@/components/dashboard/expanded-card-modal').then((m) => m.ExpandedCardModal),
+  { ssr: false }
+)
+const ProfileCompletionModal = dynamic(
+  () => import('@/components/dashboard/profile-completion-modal').then((m) => m.ProfileCompletionModal),
+  { ssr: false }
+)
+const AiHealthCopilotView = dynamic(
+  () => import('@/components/dashboard/ai-health-copilot-view').then((m) => m.AiHealthCopilotView),
+  { ssr: false, loading: TabLoadingFallback }
+)
+const HospitalLocatorView = dynamic(
+  () => import('@/components/dashboard/hospital-locator-view').then((m) => m.HospitalLocatorView),
+  { ssr: false, loading: TabLoadingFallback }
+)
+const ClinicalReportsView = dynamic(
+  () => import('@/components/dashboard/clinical-reports-view').then((m) => m.ClinicalReportsView),
+  { ssr: false, loading: TabLoadingFallback }
+)
+const DiseasePredictionView = dynamic(
+  () => import('@/components/dashboard/disease-prediction-view').then((m) => m.DiseasePredictionView),
+  { ssr: false, loading: TabLoadingFallback }
+)
+const ProfilePassportView = dynamic(
+  () => import('@/components/dashboard/profile-passport-view').then((m) => m.ProfilePassportView),
+  { ssr: false, loading: TabLoadingFallback }
+)
 
 type FilterCategory = 'all' | 'vitals' | 'trends' | 'risk' | 'actions' | 'reports'
 

@@ -74,8 +74,16 @@ export interface HealthStoreState {
   assessments: StoredAssessment[]
 }
 
-const STORAGE_KEY = 'ai_cure_os_health_store_v2'
-const LEGACY_STORAGE_KEY = 'ai_cure_os_health_store_v1'
+const STORAGE_KEY_PREFIX = 'ai_cure_os_health_store_v3'
+const LEGACY_STORAGE_KEYS = ['ai_cure_os_health_store_v1', 'ai_cure_os_health_store_v2']
+
+function getActiveStorageKey(): string {
+  const profile = getUserProfile()
+  const rawId = (profile.id || profile.email || '').trim().toLowerCase()
+  if (!rawId) return `${STORAGE_KEY_PREFIX}:guest`
+  const safeId = rawId.replace(/[^a-z0-9._@-]/g, '_')
+  return `${STORAGE_KEY_PREFIX}:${safeId}`
+}
 
 const DEFAULT_STATE: HealthStoreState = {
   healthScore: 0,
@@ -97,10 +105,13 @@ export function getHealthStore(): HealthStoreState {
   }
 
   try {
-    if (localStorage.getItem(LEGACY_STORAGE_KEY) !== null) {
-      localStorage.removeItem(LEGACY_STORAGE_KEY)
+    // Remove legacy shared keys so previous global records never leak to a new user
+    for (const oldKey of LEGACY_STORAGE_KEYS) {
+      if (localStorage.getItem(oldKey) !== null) {
+        localStorage.removeItem(oldKey)
+      }
     }
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(getActiveStorageKey())
     if (!raw) return DEFAULT_STATE
     const parsed = JSON.parse(raw)
     return {
@@ -121,7 +132,7 @@ export function getHealthStore(): HealthStoreState {
 function setHealthStore(state: HealthStoreState) {
   if (typeof window === 'undefined') return
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    localStorage.setItem(getActiveStorageKey(), JSON.stringify(state))
     window.dispatchEvent(new CustomEvent('ai_cure_health_store_change', { detail: state }))
   } catch (e) {
     console.error('Error writing health store:', e)
@@ -243,17 +254,24 @@ export function useHealthStore() {
       }
     }
 
+    const handleProfileChange = () => {
+      // Immediately switch to the newly signed-in user's isolated store (or empty DEFAULT_STATE)
+      setState(getHealthStore())
+    }
+
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) {
+      if (!e.key || e.key.startsWith(STORAGE_KEY_PREFIX) || e.key === 'aicure_user_profile_v1') {
         setState(getHealthStore())
       }
     }
 
     window.addEventListener('ai_cure_health_store_change', handleUpdate)
+    window.addEventListener('aicure_user_profile_change', handleProfileChange)
     window.addEventListener('storage', handleStorage)
 
     return () => {
       window.removeEventListener('ai_cure_health_store_change', handleUpdate)
+      window.removeEventListener('aicure_user_profile_change', handleProfileChange)
       window.removeEventListener('storage', handleStorage)
     }
   }, [])

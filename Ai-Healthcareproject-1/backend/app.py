@@ -111,7 +111,9 @@ def register_routes():
 
         from api.prediction_routes import prediction_bp
         from api.chatbot_routes import chatbot_bp
+        from auth.auth_routes import auth_bp
         app.register_blueprint(chatbot_bp, url_prefix="/api")
+        app.register_blueprint(auth_bp)
 
         app.register_blueprint(
             prediction_bp,

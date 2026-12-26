@@ -1,7 +1,7 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
-import { Search, Bell, ChevronDown, Activity, Menu } from 'lucide-react'
+import React, { useState } from 'react'
+import { Search, Bell, ChevronDown, Menu } from 'lucide-react'
 
 interface DashboardHeaderProps {
   userName?: string
@@ -21,36 +21,7 @@ export function DashboardHeader({
   onOpenMobileMenu,
 }: DashboardHeaderProps) {
   const [internalSearch, setInternalSearch] = useState('')
-  const [backendStatus, setBackendStatus] = useState<{ online: boolean; model?: string }>({ online: false })
   const currentSearch = searchValue !== undefined ? searchValue : internalSearch
-
-  useEffect(() => {
-    const CACHE_KEY = 'aicure_backend_status_v1'
-    try {
-      const raw = sessionStorage.getItem(CACHE_KEY)
-      if (raw) {
-        const cached = JSON.parse(raw)
-        if (cached && typeof cached.ts === 'number' && Date.now() - cached.ts < 15_000) {
-          setBackendStatus(cached.data)
-          return
-        }
-      }
-    } catch {
-      // Ignore storage errors
-    }
-
-    fetch('/api/backend-status')
-      .then((res) => res.json())
-      .then((data) => {
-        setBackendStatus(data)
-        try {
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data }))
-        } catch {
-          // Ignore quota errors
-        }
-      })
-      .catch(() => setBackendStatus({ online: false }))
-  }, [])
 
   const handleChange = (val: string) => {
     setInternalSearch(val)
@@ -84,31 +55,8 @@ export function DashboardHeader({
         </div>
       </div>
 
-      {/* Right: Health Banner + Notification + User Profile */}
+      {/* Right: Notification + User Profile */}
       <div className="flex items-center justify-between md:justify-end gap-3 sm:gap-4 w-full md:w-auto">
-        {/* Glowing Healthcare Banner Pill */}
-        <div className="hidden lg:flex items-center gap-3.5 px-4 py-2 rounded-2xl bg-gradient-to-r from-primary/15 via-background/60 to-accent/15 border border-primary/25 shadow-[0_4px_20px_oklch(0.62_0.24_262/15%),inset_0_1px_1px_rgba(255,255,255,0.12)] backdrop-blur-xl relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-          <div className="size-8 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0 shadow-[0_0_12px_oklch(0.62_0.24_262/30%)]">
-            <Activity className="size-4 text-primary" />
-          </div>
-          <div className="text-left pr-2">
-            <div className="flex items-center gap-1.5">
-              <span className={`inline-block size-2 rounded-full ${backendStatus.online ? 'bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]' : 'bg-primary'}`} />
-              <p className="text-xs font-semibold text-foreground leading-tight">
-                {backendStatus.online ? 'Backend AI Synchronized' : 'Take care of your health.'}
-              </p>
-            </div>
-            <p className="text-[11px] text-muted-foreground leading-tight font-medium">
-              {backendStatus.online ? `Flask Engine · ${backendStatus.model || 'V4_SCORING_ENGINE'}` : 'A healthier tomorrow starts today.'}
-            </p>
-          </div>
-          {/* Medical Cross Graphic on the far right */}
-          <div className="size-8 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0 text-primary shadow-[0_0_10px_oklch(0.62_0.24_262/25%)] font-bold text-lg">
-            +
-          </div>
-        </div>
-
         {/* Notifications Bell */}
         <button
           className="relative size-10 rounded-full border border-white/10 bg-white/[0.04] backdrop-blur-md flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-white/20 transition-all shadow-[0_4px_12px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.1)]"

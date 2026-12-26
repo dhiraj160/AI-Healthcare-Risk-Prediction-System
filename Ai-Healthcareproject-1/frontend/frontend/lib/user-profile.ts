@@ -71,6 +71,13 @@ export function saveUserProfile(partial: Partial<UserProfile> & { token?: unknow
   }
   if (typeof window !== 'undefined') {
     try {
+      const prevKey = (current.id || current.email || '').trim().toLowerCase()
+      const nextKey = (next.id || next.email || '').trim().toLowerCase()
+      if (prevKey !== nextKey) {
+        // Different user signed in: clear previous user's active prediction/assessment session
+        sessionStorage.removeItem('ai_cure_prediction_response')
+        sessionStorage.removeItem('ai_cure_assessment_data')
+      }
       localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(next))
       sessionStorage.setItem('aicure_user_session', JSON.stringify(next))
       window.dispatchEvent(new CustomEvent(PROFILE_CHANGE_EVENT, { detail: next }))
@@ -86,6 +93,8 @@ export function clearUserProfile() {
     try {
       localStorage.removeItem(PROFILE_STORAGE_KEY)
       sessionStorage.removeItem('aicure_user_session')
+      sessionStorage.removeItem('ai_cure_prediction_response')
+      sessionStorage.removeItem('ai_cure_assessment_data')
       window.dispatchEvent(new CustomEvent(PROFILE_CHANGE_EVENT, { detail: EMPTY_PROFILE }))
     } catch (e) {
       console.error('Failed to clear user profile', e)
