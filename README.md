@@ -23,10 +23,6 @@
 
 </div>
 
-![AI CURE Landing Page](Ai-Healthcareproject-1/frontend/frontend/hero.png)
-
-> **Status:** Early-stage screening prototype for educational/portfolio use — not clinically validated, not a medical device, and not a substitute for professional diagnosis. *(Live deployment link: not yet hosted.)*
-
 ---
 
 ## 📌 What It Does
