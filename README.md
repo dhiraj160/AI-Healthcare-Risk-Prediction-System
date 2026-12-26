@@ -184,6 +184,40 @@ Run: `npm run dev` — open `http://localhost:3000`.
 
 *Note: On Linux/Docker, `backend/DockerFile` uses a capital `F`; pass `-f backend/DockerFile` until renamed to `Dockerfile`.*
 
+### 4. Key API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/health` *(Flask :5000)* | Checks backend, MongoDB & loaded ML model status |
+| `POST` | `/auth/login` · `/auth/register` | JWT authentication (`bcrypt` password hashing) |
+| `GET` | `/auth/google/callback` | Google OAuth 2.0 callback handler |
+| `POST` | `/api/assessment` | Proxies 4-step intake to Flask ML + SHAP scoring engine |
+| `POST` | `/api/chat` | Emergency-checked AI Health Copilot (`Gemini` API) |
+| `GET` | `/api/hospitals` | Global nearby hospitals & multispecialty matching (`?lat=&lng=&location=&radiusKm=&disease=`) |
+| `GET` | `/api/route` | In-app OSRM driving route polyline & turn-by-turn steps |
+
+### 5. Quick Verification
+
+```bash
+# Confirm Flask backend is healthy
+curl http://127.0.0.1:5000/health
+
+# Confirm global hospital discovery works
+curl "http://localhost:3000/api/hospitals?location=Dubai&radiusKm=10"
+
+# Confirm frontend TypeScript compiles cleanly
+cd Ai-Healthcareproject-1/frontend/frontend && npx tsc --noEmit
+```
+
+### 6. App Walkthrough
+
+| Step | Page | What Happens |
+|---|---|---|
+| `1` | `/auth` | Sign in with email/password or Google OAuth (Turnstile optional) |
+| `2` | `/assessment` | Enter editable patient name, age, height, weight, lifestyle & symptom durations |
+| `3` | `/assessment/results` & `/dashboard` | View risk tier, SHAP drivers, download the 2-page A4 PDF & ask the AI Copilot |
+| `4` | `/dashboard` → **Hospital Locator** | Detect GPS or search any city, filter multispecialty/condition care & view the road route inline |
+
 ---
 
 ## 🔒 Privacy, Security & Limitations
