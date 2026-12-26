@@ -167,17 +167,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Create `backend/.env` (gitignored):
-
-```env
-MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/healthcare_ai?retryWrites=true&w=majority
-JWT_SECRET_KEY=<your-strong-random-secret>
-GEMINI_API_KEY=<your-gemini-api-key>
-GOOGLE_CLIENT_ID=<your-google-oauth-client-id>
-GOOGLE_CLIENT_SECRET=<your-google-oauth-client-secret>
-GOOGLE_REDIRECT_URI=http://127.0.0.1:5000/auth/google/callback
-FRONTEND_URL=http://localhost:3000
-```
+Create a local `backend/.env` file with your own database, auth, and AI configuration *(gitignored)*.
 
 Run: `python app.py`
 
@@ -188,16 +178,7 @@ cd ../frontend/frontend
 npm install
 ```
 
-Create `frontend/frontend/.env.local` (gitignored; see `.env.example`):
-
-```env
-NEXT_PUBLIC_BACKEND_URL=http://127.0.0.1:5000
-GEMINI_API_KEY=<your-gemini-api-key>
-
-# Optional: Cloudflare Turnstile (bypassed in local dev if unset)
-NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY=<your-turnstile-site-key>
-CLOUDFLARE_TURNSTILE_SECRET_KEY=<your-turnstile-secret-key>
-```
+Create a local `frontend/frontend/.env.local` file with your backend URL and AI configuration *(gitignored; see `.env.example`)*.
 
 Run: `npm run dev` — open `http://localhost:3000`.
 
