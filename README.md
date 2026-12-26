@@ -19,7 +19,7 @@
 
 *A full-stack health-screening prototype covering 6 conditions with SHAP explanations, per-assessment PDF reports, emergency-checked AI chat, and global hospital routing.*
 
-[Architecture](#-architecture) • [ML & Scoring](#-ml-pipeline--hybrid-scoring) • [Setup](#-local-setup) • [Privacy & Security](#-privacy-security--limitations) • [Structure](#-project-structure)
+[Architecture](#-architecture) • [ML & Scoring](#-ml-pipeline--hybrid-scoring) • [Install](#-installation) • [How to Use](#-how-to-use) • [Privacy & Security](#-privacy-security--limitations) • [Structure](#-project-structure)
 
 </div>
 
@@ -140,7 +140,7 @@ Predictions use a **hybrid weighted fusion** (`fuse(rule_risk, model_prob)`), so
 
 ---
 
-## 🚀 Local Setup
+## 📦 Installation
 
 ### Prerequisites
 - Python `3.10+`, Node.js `20+` (`npm`), MongoDB Atlas (or local MongoDB).
@@ -217,6 +217,26 @@ cd Ai-Healthcareproject-1/frontend/frontend && npx tsc --noEmit
 | `2` | `/assessment` | Enter editable patient name, age, height, weight, lifestyle & symptom durations |
 | `3` | `/assessment/results` & `/dashboard` | View risk tier, SHAP drivers, download the 2-page A4 PDF & ask the AI Copilot |
 | `4` | `/dashboard` → **Hospital Locator** | Detect GPS or search any city, filter multispecialty/condition care & view the road route inline |
+
+---
+
+## 🧑‍⚕️ How to Use
+
+1. **Create an account or sign in (`/auth`)**
+   - Register with email/password or use **Google Sign-In**. Complete your DOB, height, and weight once to pre-fill future assessments.
+2. **Start a disease screening (`/assessment`)**
+   - Fill out the 4-step wizard: **Profile** → **Lifestyle** → **Symptoms & Duration (days)** → **Review**.
+   - **Patient Name, Age, Height, and Weight** are editable on every assessment — if you screen a different person, those exact values are saved with that report and printed in its PDF without overwriting your account profile.
+3. **Understand your scores & download your PDF (`/assessment/results` & `/dashboard` → Clinical Reports & History)**
+   - **Risk Score (`0%–100%`)**: higher = higher predicted risk (`Low`, `Medium`, or `High`).
+   - **Health Score (`75.0%–99.4%`)**: dashboard summary derived inversely from Risk Score (`higher = lower risk`; `0.0%` only appears before your first completed assessment).
+   - Click **Download Official Clinical PDF** to export the 2-page A4 report containing your actual screening inputs, risk tier, SHAP drivers, recommendations, and doctor discussion summary.
+4. **Ask follow-up questions (`/dashboard` → AI Health Copilot)**
+   - Ask plain-language questions about your latest assessment or report (e.g., *"What do my results mean?"*). Severe red-flag symptoms trigger an immediate emergency notice before calling the AI model.
+5. **Locate nearby hospitals & view routes in-app (`/dashboard` → Hospital Locator)**
+   - Click **Use My GPS** or search any city/country worldwide (e.g., `Mumbai`, `Dubai`, `London`).
+   - Adjust the radius (`2 km` / `5 km` / `10 km` / `25 km`), switch map layers (`Roadmap` / `Satellite` / `Terrain`), and filter by **All Hospitals**, **Multispecialty (All 6)**, or a specific condition.
+   - Click **Show Route** on any hospital card to draw the live road route and turn-by-turn street steps directly inside the map without leaving the app.
 
 ---
 
