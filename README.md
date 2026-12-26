@@ -270,8 +270,6 @@ Ai-Healthcareproject-1/
 │   ├── app/          # Pages (/, /auth, /dashboard, /assessment) & API routes
 │   ├── components/   # Dashboard, Copilot, Reports, Leaflet Hospital Map, Auth UI
 │   └── lib/          # Health store, jsPDF generator, user profile, rate limiter, Turnstile
-└── docs/
-    └── architecture.png
 ```
 
 ---
